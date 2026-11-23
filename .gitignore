@@ -1,0 +1,30 @@
+# Databases, backups and SQLite sidecars: never in source control
+data/*
+!data/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+# Secrets (Claude API key, Telegram token later). Commit only .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets/
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.coverage
+# OS / editor / logs
+.DS_Store
+.idea/
+.vscode/
+*.log
