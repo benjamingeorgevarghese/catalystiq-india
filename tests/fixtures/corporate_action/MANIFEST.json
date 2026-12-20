@@ -1,0 +1,71 @@
+{
+ "note": "Real NSE Corporate_action observations. build3 is the original bytes downloaded on 2026-11-24 during Phase A. build1/build2 are RECONSTRUCTED: the original documents were not archived, so each is the live channel header with that build's lastBuildDate plus the items exactly as stored in raw_item (ElementTree re-serialisation, feed order = id order). The stored algorithm-1 keys are pinned so tests prove the reconstruction is faithful.",
+ "files": [
+  {
+   "file": "build1_reconstructed_20261123T053159Z.xml",
+   "origin": "reconstructed from data/catalystiq.db raw_item",
+   "fetched_at_utc": "2026-11-23T05:31:59.493976+00:00",
+   "fetch_log_id": 4,
+   "lastBuildDate_raw": "23-Nov-2026 10:01:00",
+   "pubDate_on_every_item": "23-Nov-2026 10:11:55",
+   "items": 6,
+   "stored_announcement_ids": [
+    182,
+    183,
+    184,
+    185,
+    186,
+    187
+   ],
+   "stored_dedup_keys_algorithm1": [
+    "c7b5e3df57032489c1297887ba8459da3f8c555de7ffb8ca5955aab6156a74bb",
+    "2c8e697bf24cc48a8b9c41a74810652a296e714bb75515240b6b1236ca32509c",
+    "cbb45baa2d0b9fca98c7103423c48e12199398f97a0c2b554994881c1f94bb8c",
+    "60a2b2f31f62070bcd28f762be2760f628f5c1f1442b1b70381736c170d0f59a",
+    "a28e842ac9820d15d4f0c174f9097123ff42946559fc5ff92a67a05287b340a5",
+    "f556cbf4c06f786a8d4789760e3f45e2df15482b7ef2d9c58615269b8af191be"
+   ],
+   "sha256": "f025d9ba3df02f6e64f6ba3b16f3ad590dcc0c8194335f70ac81a27fd9dd5295"
+  },
+  {
+   "file": "build2_reconstructed_20261123T063228Z.xml",
+   "origin": "reconstructed from data/catalystiq.db raw_item",
+   "fetched_at_utc": "2026-11-23T06:32:28.473668+00:00",
+   "fetch_log_id": 16,
+   "lastBuildDate_raw": "23-Nov-2026 12:00:59",
+   "pubDate_on_every_item": "23-Nov-2026 12:11:55",
+   "items": 7,
+   "stored_announcement_ids": [
+    466,
+    467,
+    468,
+    469,
+    470,
+    471,
+    472
+   ],
+   "stored_dedup_keys_algorithm1": [
+    "59b891bc2602071141a2e524b7c6414260c397cef975a53b7eb747e1a204f84a",
+    "880f0b0532a5de7643b51619cc7f466b8ce935dc58c9140c34169c9dad8c7b36",
+    "0eeaa4db4b1d9a63505114e37f195f520980d0735896c8feb15e31931b56283d",
+    "958f38950859148eefe608428f5205666b1370e8b3a5948548bd0afb9033db7d",
+    "0c26b3d6b1b093910b2c4a4ba949cac2fdaf41e63bb96ad7ececdd3f650251db",
+    "b7922b39deacad1ba2a14c640dc89cacc88d0c115b05de5d653d438f2530aa53",
+    "aa46198f556daf4ee569a8f5baa151768271c70841a5dd480885737cdc85bcb8"
+   ],
+   "sha256": "4a38ea3074cb2be9f2871b6573bc890c0fe6ab67e4f257ab9eb451751c66289d"
+  },
+  {
+   "file": "build3_live_20261124T052234Z.xml",
+   "origin": "original bytes, live download (Phase A)",
+   "fetched_at_utc": "2026-11-24T05:22:34.504926+00:00",
+   "fetch_log_id": null,
+   "lastBuildDate_raw": "23-Nov-2026 18:00:54",
+   "pubDate_on_every_item": "23-Nov-2026 06:11:49",
+   "items": 7,
+   "http_status": 200,
+   "bytes": 3450,
+   "sha256": "08c5cfefefae9ff320dcffd2d99bcc8f02880d0d790261a979378c8efd4bb5d1"
+  }
+ ]
+}

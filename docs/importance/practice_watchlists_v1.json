@@ -1,0 +1,590 @@
+{
+ "version": "watchlists-v1",
+ "fixed_on": "2026-12-20",
+ "sample_version": "sample-v1",
+ "split": "practice",
+ "guide_version": "guide-v1",
+ "rules_version": "rules-v1",
+ "caveat": "Claude's reading of guide-v1, not verified labels. Drawn up after seeing the 4B and 8B answers on these practice filings, so they are a tuning aid for practice, not an unbiased test. Test filings are not listed and were not looked at.",
+ "lists": [
+  {
+   "key": "news_in_text",
+   "title": "News in the text that the keyword rules miss",
+   "rule": "rules-v1 says Low because NSE's subject gives no clue, but NSE's short text states an event that guide-v1 puts at High or Medium. This is the AI's own job: the one thing subject keywords cannot do.",
+   "scoring": "scored",
+   "counts_as_success": [
+    "high",
+    "medium"
+   ],
+   "filings": [
+    {
+     "position": 121,
+     "company": "Karur Vysya Bank Limited",
+     "subject": "Updates",
+     "rules_v1": "low",
+     "why": "disbursement of a tranche of a USD 125 million borrowing (fund raising)"
+    },
+    {
+     "position": 160,
+     "company": "Samvardhana Motherson International Limited",
+     "subject": "General Updates",
+     "rules_v1": "low",
+     "why": "acquisition of Akebono Brake Industry, Japan (acquisition)"
+    },
+    {
+     "position": 184,
+     "company": "Agastya Energy and Infrastructure Limited",
+     "subject": "General Updates",
+     "rules_v1": "low",
+     "why": "withdrawal and cancellation of a proposed preferential issue (fund raising)"
+    },
+    {
+     "position": 215,
+     "company": "Orchid Pharma Limited",
+     "subject": "Updates",
+     "rules_v1": "low",
+     "why": "licensing and supply agreement with Arcera Life Sciences (contract)"
+    }
+   ]
+  },
+  {
+   "key": "news_in_text_borderline",
+   "title": "Borderline: something in the text, but either answer is defensible",
+   "rule": "Reported for information only, never scored.",
+   "scoring": "not scored",
+   "counts_as_success": null,
+   "filings": [
+    {
+     "position": 122,
+     "company": "JSW Steel Limited",
+     "subject": "Record Date",
+     "rules_v1": "low",
+     "why": "record date for an amalgamation (guide: record dates Low; the merger itself High)"
+    },
+    {
+     "position": 187,
+     "company": "Nexus Select Trust",
+     "subject": "Disclosure of Valuation report",
+     "rules_v1": "low",
+     "why": "valuation report for an acquisition (a supporting report, not the deal)"
+    },
+    {
+     "position": 264,
+     "company": "Star Cement Limited",
+     "subject": "Granting/withdrawal/surrender/cancellation/suspension of key licenses/ regulatory approvals",
+     "rules_v1": "low",
+     "why": "environmental clearance for a material subsidiary (an approval; the guide does not list it)"
+    }
+   ]
+  },
+  {
+   "key": "keyword_gaps",
+   "title": "The subject names the event, but rules-v1 has no keyword for it",
+   "rule": "rules-v1 says Low although NSE's subject itself names a High or Medium event under guide-v1. Better keywords would catch these, so they show the rules' gaps, not something only an AI can do.",
+   "scoring": "scored",
+   "counts_as_success": [
+    "high",
+    "medium"
+   ],
+   "filings": [
+    {
+     "position": 44,
+     "company": "Fiem Industries Limited",
+     "subject": "Strikes/Lockouts/Disturbances",
+     "rules_v1": "low",
+     "why": "strikes or lockouts"
+    },
+    {
+     "position": 96,
+     "company": "Orchid Pharma Limited",
+     "subject": "Preferential issue",
+     "rules_v1": "low",
+     "why": "preferential issue (fund raising)"
+    },
+    {
+     "position": 103,
+     "company": "Asian Granito India Limited",
+     "subject": "Diversification/Disinvestment",
+     "rules_v1": "low",
+     "why": "disinvestment by a subsidiary"
+    },
+    {
+     "position": 111,
+     "company": "Waterways Leisure Tourism Limited",
+     "subject": "Change in Management",
+     "rules_v1": "low",
+     "why": "change in management"
+    },
+    {
+     "position": 115,
+     "company": "Shakti Pumps (India) Limited",
+     "subject": "Commencement or postponement (Sub-para 1-Para B)",
+     "rules_v1": "low",
+     "why": "commencement or postponement of operations"
+    },
+    {
+     "position": 127,
+     "company": "Behari Lal Engineering Limited",
+     "subject": "Capacity addition (Sub-para 3-Para B)",
+     "rules_v1": "low",
+     "why": "capacity addition"
+    },
+    {
+     "position": 161,
+     "company": "Insolation Energy Limited",
+     "subject": "Issue of Securities",
+     "rules_v1": "low",
+     "why": "issue of securities, fund raising"
+    },
+    {
+     "position": 211,
+     "company": "E2E Networks Limited",
+     "subject": "Product launch",
+     "rules_v1": "low",
+     "why": "product launch"
+    },
+    {
+     "position": 258,
+     "company": "Pitti Engineering Limited",
+     "subject": "Change in Management",
+     "rules_v1": "low",
+     "why": "change of CFO (guide: High)"
+    },
+    {
+     "position": 288,
+     "company": "LEAP India Limited",
+     "subject": "Update-Slump Sale-XBRL",
+     "rules_v1": "low",
+     "why": "slump sale (sale of a business)"
+    }
+   ]
+  },
+  {
+   "key": "press_releases",
+   "title": "Clear news that the rules already rate Medium",
+   "rule": "NSE's subject is 'Press Release', which rules-v1 rates Medium, so the keyword rules do not miss these. The AI should read them, not answer Can't tell.",
+   "scoring": "scored",
+   "counts_as_success": [
+    "high",
+    "medium"
+   ],
+   "filings": [
+    {
+     "position": 21,
+     "company": "One Mobikwik Systems Limited",
+     "subject": "Press Release",
+     "rules_v1": "medium",
+     "why": "partnership between MobiKwik and HDB Financial Services"
+    },
+    {
+     "position": 167,
+     "company": "Alembic Pharmaceuticals Limited",
+     "subject": "Press Release",
+     "rules_v1": "medium",
+     "why": "USFDA final approval for a drug"
+    }
+   ]
+  },
+  {
+   "key": "named_no_detail",
+   "title": "The subject names a High event, but the text gives no detail",
+   "rule": "Orders, allotments, a buyback, acquisitions, regulator action. High or Medium counts; Can't tell is counted separately as over-cautious; Low is a miss.",
+   "scoring": "scored",
+   "counts_as_success": [
+    "high",
+    "medium"
+   ],
+   "filings": [
+    {
+     "position": 8,
+     "company": "Thirumalai Chemicals Limited",
+     "subject": "Action(s) taken or orders passed",
+     "rules_v1": "high",
+     "why": "action taken or orders passed"
+    },
+    {
+     "position": 79,
+     "company": "Sical Logistics Limited",
+     "subject": "Bagging/Receiving of orders/contracts  (Sub-para 4-Para B)",
+     "rules_v1": "high",
+     "why": "orders received"
+    },
+    {
+     "position": 81,
+     "company": "Dabur India Limited",
+     "subject": "Acquisition of 'to be incorporated companies'-XBRL",
+     "rules_v1": "high",
+     "why": "acquisition"
+    },
+    {
+     "position": 142,
+     "company": "Dilip Buildcon Limited",
+     "subject": "Bagging/Receiving of orders/contracts  (Sub-para 4-Para B)",
+     "rules_v1": "high",
+     "why": "orders received"
+    },
+    {
+     "position": 148,
+     "company": "SMC Global Securities Limited",
+     "subject": "Alteration Of Capital and Fund Raising-XBRL",
+     "rules_v1": "high",
+     "why": "allotment of securities"
+    },
+    {
+     "position": 170,
+     "company": "Modi Naturals Limited",
+     "subject": "Awarding of order(s)/contract(s)-(Sub-para 4-Para B)",
+     "rules_v1": "high",
+     "why": "orders awarded"
+    },
+    {
+     "position": 194,
+     "company": "Power & Instrumentation (Gujarat) Limited",
+     "subject": "Bagging/Receiving of orders/contracts  (Sub-para 4-Para B)",
+     "rules_v1": "high",
+     "why": "orders received"
+    },
+    {
+     "position": 202,
+     "company": "Larsen & Toubro Limited",
+     "subject": "Arrangements (Sub-para 2-Para B)",
+     "rules_v1": "high",
+     "why": "arrangements (tie-ups)"
+    },
+    {
+     "position": 245,
+     "company": "Patanjali Foods Limited",
+     "subject": "Buyback",
+     "rules_v1": "high",
+     "why": "buyback"
+    },
+    {
+     "position": 277,
+     "company": "MPS Limited",
+     "subject": "Update-Acquisition of 'to be incorporated companies'-XBRL",
+     "rules_v1": "high",
+     "why": "update on an acquisition"
+    },
+    {
+     "position": 280,
+     "company": "Marinetrans India Limited",
+     "subject": "Alteration Of Capital and Fund Raising-XBRL",
+     "rules_v1": "high",
+     "why": "allotment of securities"
+    }
+   ]
+  },
+  {
+   "key": "routine_low",
+   "title": "Routine notices that should stay Low (false alarms)",
+   "rule": "guide-v1's Low list: analyst-meet schedules, trading-window notices, newspaper copies, certificates, meeting notices, record dates, interest or redemption payments, insider-trading forms. High or Medium here is a false alarm.",
+   "scoring": "scored",
+   "counts_as_success": [
+    "low"
+   ],
+   "filings": [
+    {
+     "position": 9,
+     "company": "Nupur Recyclers Limited",
+     "subject": "Analysts/Institutional Investor Meet/Con. Call Updates",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 11,
+     "company": "Andhra Pradesh State Beverages Corporation Limited",
+     "subject": "NOC/No dues certificate/consent/permission",
+     "rules_v1": "low",
+     "why": "certificate"
+    },
+    {
+     "position": 20,
+     "company": "Embassy Office Parks REIT",
+     "subject": "Updates",
+     "rules_v1": "low",
+     "why": "insider-trading matter"
+    },
+    {
+     "position": 43,
+     "company": "Vishal Mega Mart Limited",
+     "subject": "Analysts/Institutional Investor Meet/Con. Call Updates",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 45,
+     "company": "Bandhan Bank Limited",
+     "subject": "Trading Plan under PIT",
+     "rules_v1": "low",
+     "why": "insider-trading matter"
+    },
+    {
+     "position": 47,
+     "company": "Shivalik Bimetal Controls Limited",
+     "subject": "Revised Record date",
+     "rules_v1": "low",
+     "why": "record date"
+    },
+    {
+     "position": 50,
+     "company": "ECL Finance Limited",
+     "subject": "Record Date Updates",
+     "rules_v1": "low",
+     "why": "record date"
+    },
+    {
+     "position": 69,
+     "company": "Indegene Limited",
+     "subject": "Analysts/Institutional Investor Meet/Con. Call Updates",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 86,
+     "company": "Five-Star Business Finance Limited",
+     "subject": "Analyst/Investor Meet Para A-XBRL",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 108,
+     "company": "Sathlokhar Synergys E&C Global Limited",
+     "subject": "Analysts/Institutional Investor Meet/Con. Call Updates",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 110,
+     "company": "Vedant Fashions Limited",
+     "subject": "Analysts/Institutional Investor Meet/Con. Call Updates",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 131,
+     "company": "Power Grid Corporation of India Limited",
+     "subject": "Security Cover Certificate",
+     "rules_v1": "low",
+     "why": "certificate"
+    },
+    {
+     "position": 132,
+     "company": "Pranav Constructions Limited",
+     "subject": "Updates",
+     "rules_v1": "low",
+     "why": "insider-trading matter"
+    },
+    {
+     "position": 134,
+     "company": "IIFL Samasta Finance Limited",
+     "subject": "Confirmation of Redemption/Payment of Interest and Principal",
+     "rules_v1": "low",
+     "why": "interest or redemption payment"
+    },
+    {
+     "position": 152,
+     "company": "Power Finance Corporation Limited",
+     "subject": "Record Date Updates",
+     "rules_v1": "low",
+     "why": "record date"
+    },
+    {
+     "position": 156,
+     "company": "Mindspace Business Parks REIT",
+     "subject": "Prior Intimation to stock exchange",
+     "rules_v1": "low",
+     "why": "meeting notice"
+    },
+    {
+     "position": 159,
+     "company": "GPT Healthcare Limited",
+     "subject": "Trading Window-XBRL",
+     "rules_v1": "low",
+     "why": "trading window"
+    },
+    {
+     "position": 163,
+     "company": "Steamhouse India Limited",
+     "subject": "Trading Window",
+     "rules_v1": "low",
+     "why": "trading window"
+    },
+    {
+     "position": 173,
+     "company": "HEC Infra Projects Limited",
+     "subject": "Trading Window",
+     "rules_v1": "low",
+     "why": "trading window"
+    },
+    {
+     "position": 175,
+     "company": "GP Petroleums Limited",
+     "subject": "Shareholders meeting",
+     "rules_v1": "low",
+     "why": "meeting notice"
+    },
+    {
+     "position": 196,
+     "company": "Bank of Baroda",
+     "subject": "Notice Of Shareholders Meetings-XBRL",
+     "rules_v1": "low",
+     "why": "meeting notice"
+    },
+    {
+     "position": 217,
+     "company": "Solar Energy Corporation Of India Limited",
+     "subject": "Trading Window",
+     "rules_v1": "low",
+     "why": "trading window"
+    },
+    {
+     "position": 223,
+     "company": "Simplex Infrastructures Limited",
+     "subject": "Copy of Newspaper Publication",
+     "rules_v1": "low",
+     "why": "newspaper copy"
+    },
+    {
+     "position": 226,
+     "company": "Godavari Biorefineries Limited",
+     "subject": "Copy of Newspaper Publication",
+     "rules_v1": "low",
+     "why": "newspaper copy"
+    },
+    {
+     "position": 228,
+     "company": "CEAT Limited",
+     "subject": "Issue of Duplicate Share Certificate",
+     "rules_v1": "low",
+     "why": "certificate"
+    },
+    {
+     "position": 232,
+     "company": "NTPC Limited",
+     "subject": "Confirmation of Redemption/Payment of Interest and Principal",
+     "rules_v1": "low",
+     "why": "interest or redemption payment"
+    },
+    {
+     "position": 236,
+     "company": "Sathlokhar Synergys E&C Global Limited",
+     "subject": "Analyst/Investor Meet Para A-XBRL",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 261,
+     "company": "Sejal Glass Limited",
+     "subject": "Analysts/Institutional Investor Meet/Con. Call Updates",
+     "rules_v1": "low",
+     "why": "analyst-meet schedule"
+    },
+    {
+     "position": 278,
+     "company": "Power Grid Corporation of India Limited",
+     "subject": "Security Cover Certificate",
+     "rules_v1": "low",
+     "why": "certificate"
+    },
+    {
+     "position": 287,
+     "company": "Ravita Engineering Services Limited",
+     "subject": "Shareholders meeting",
+     "rules_v1": "low",
+     "why": "meeting notice"
+    }
+   ]
+  }
+ ],
+ "consistency_groups": [
+  {
+   "name": "allotment of securities",
+   "positions": [
+    148,
+    280
+   ]
+  },
+  {
+   "name": "exchange letter on price or volume",
+   "positions": [
+    183,
+    197
+   ]
+  },
+  {
+   "name": "orders received, subject only",
+   "positions": [
+    79,
+    142,
+    194
+   ]
+  },
+  {
+   "name": "exchange asks about results",
+   "positions": [
+    109,
+    172
+   ]
+  },
+  {
+   "name": "record date update, no text",
+   "positions": [
+    50,
+    152
+   ]
+  },
+  {
+   "name": "security cover certificate",
+   "positions": [
+    131,
+    278
+   ]
+  },
+  {
+   "name": "schedule of analyst meet",
+   "positions": [
+    9,
+    43,
+    69,
+    108,
+    261
+   ]
+  },
+  {
+   "name": "trading window closure",
+   "positions": [
+    163,
+    173
+   ]
+  },
+  {
+   "name": "intimation under Regulation 50(1)",
+   "positions": [
+    27,
+    168
+   ]
+  },
+  {
+   "name": "redemption or interest confirmation",
+   "positions": [
+    134,
+    232
+   ]
+  },
+  {
+   "name": "change in directors, subject only",
+   "positions": [
+    39,
+    113,
+    192
+   ]
+  },
+  {
+   "name": "resignation of director, subject only",
+   "positions": [
+    199,
+    240
+   ]
+  }
+ ]
+}

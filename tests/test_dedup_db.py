@@ -26,7 +26,7 @@ def test_same_filing_from_other_feed_is_duplicate(repo):
 def test_whitespace_and_case_do_not_defeat_dedup():
     a = items()[0]
     from dataclasses import replace
-    b = replace(a, company_name="  divgi   TORQTRANSFER systems limited ")
+    b = replace(a, title_raw="  divgi   TORQTRANSFER systems limited ")
     assert a.dedup_key == b.dedup_key
 
 
@@ -39,10 +39,10 @@ def test_different_timestamp_is_distinct():
 def test_original_timestamp_and_nulls_stored(repo):
     for a in items():
         repo.insert_if_new(a, datetime(2026, 11, 23, tzinfo=timezone.utc))
-    rows = {r["company_name"]: r for r in repo.conn.execute("SELECT * FROM announcements")}
+    rows = {r["title_raw"]: r for r in repo.conn.execute("SELECT * FROM announcements")}
     d = rows["Divgi Torqtransfer Systems Limited"]
     assert d["published_at"] == "2026-11-23T10:47:02+05:30"
-    assert d["symbol"] is None
+    assert d["feed_symbol"] is None
     sg = rows["SG Mart Limited"]
     assert sg["published_at"] is None and sg["published_at_raw"] == "not a date"
     assert rows["UTI Annual Interval Fund - I"]["link"] is None

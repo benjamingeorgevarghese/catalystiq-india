@@ -27,6 +27,11 @@ from .models import Announcement, ParsedFeed
 
 IST = ZoneInfo(config.EXCHANGE_TZ)
 
+# Bump when parsing/derivation logic changes; stored per row so old rows can be
+# re-derived deliberately (never silently). 1 = Step 1 parser, 2 = + attributes,
+# clean title, timestamp format name.
+PARSER_VERSION = 2
+
 # Every pubDate shape seen in the 23-feed audit (plus two date-only shapes
 # kept for safety). Naive values are NSE exchange time (IST). Precision is
 # what the *source* states; we never add seconds or times it didn't give.
@@ -183,16 +188,21 @@ def parse_feed(content: bytes | str, source_feed: str) -> ParsedFeed:
             continue
         raw_ts = _text(item.find("pubDate"))
         ts = parse_timestamp(raw_ts)
+        clean, title_attrs = split_title(company)
         result.items.append(Announcement(
-            company_name=company,          # raw title; cleaned name arrives with Step 2 columns
+            title_raw=company,             # verbatim <title>
             description=description,
             link=_text(item.find("link")),
             published_at=ts.value if ts else None,
             published_at_raw=raw_ts,
             published_precision=ts.precision if ts else None,
+            published_format=ts.format if ts else None,
             source_feed=source_feed,
             category=extract_category(description),
-            symbol=None,   # not present in NSE RSS; never guessed
+            company_name_clean=clean,
+            attributes=tuple(tuple(p) for p in extract_attributes(description)),
+            title_attributes=tuple(tuple(p) for p in title_attrs),
+            feed_symbol=None,   # not present in NSE RSS; never guessed
             raw_item=ET.tostring(item, encoding="unicode").strip(),
         ))
     return result

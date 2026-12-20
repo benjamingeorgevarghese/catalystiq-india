@@ -1,0 +1,47 @@
+# Theme and privacy settings for the CatalystIQ viewer.
+# Streamlit reads this file from the folder it is started in; `python -m catalystiq.viewer`
+# always starts from the project root, so this file is picked up.
+# The colours match catalystiq/viewer/ui.py (light workspace, navy sidebar); change them together.
+
+[browser]
+gatherUsageStats = false          # Streamlit sends usage statistics by default: keep them off
+
+[client]
+toolbarMode = "minimal"           # no "Deploy" button or developer menu
+
+[theme]
+base = "light"
+primaryColor = "#2370CD"
+backgroundColor = "#FFFFFF"       # cards, tables and dialogs; the page canvas (#F3F5F8) is set in ui.py
+secondaryBackgroundColor = "#F6F8FA"
+textColor = "#0F1B2D"
+linkColor = "#1B64BE"
+linkUnderline = false
+borderColor = "#D5DBE3"
+dataframeBorderColor = "#E4E8EE"
+dataframeHeaderBackgroundColor = "#F6F8FA"
+codeBackgroundColor = "#F6F8FA"
+font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif"
+codeFont = "'SF Mono', ui-monospace, Menlo, 'JetBrains Mono', Consolas, monospace"
+baseFontSize = 14
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+headingFontSizes = ["1.875rem", "1.25rem", "1.0625rem", "1rem", "0.875rem", "0.8125rem"]
+# Dataviz-validated light steps (fixed order) and the status colours
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+blueColor = "#2370CD"
+greenColor = "#12A150"
+yellowColor = "#C27C00"
+orangeColor = "#F18A59"
+redColor = "#DC3C3D"
+
+[theme.sidebar]
+backgroundColor = "#0F1B2D"
+secondaryBackgroundColor = "#17263B"
+textColor = "#E9EEF5"
+borderColor = "#2A3B55"
+primaryColor = "#6AABF1"
+linkColor = "#9CC7F5"
+codeBackgroundColor = "#17263B"

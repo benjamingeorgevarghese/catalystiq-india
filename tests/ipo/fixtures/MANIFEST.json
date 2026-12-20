@@ -1,0 +1,29 @@
+{
+  "description": "Unmodified copies of NSE's official RSS feeds (the channel NSE offers for automatic updates), saved by hand on 15-Dec-2026 while designing the IPO watcher. Tests check these hashes so a fixture can never be edited silently.",
+  "files": {
+    "circulars_2026-12-15_2330IST.xml": {
+      "source_url": "https://nsearchives.nseindia.com/content/RSS/Circulars.xml",
+      "sha256": "04fc8ca06c33024a3eefb589211a06cdfbc3ff7e0d54c6571aba6335c4ed4b49",
+      "bytes": 9412,
+      "saved_at_utc": "2026-12-15T18:03:35+00:00",
+      "lastBuildDate": "Tue, 15 Dec 2026 23:30:32 +0530",
+      "items": 32
+    },
+    "offer_documents_2026-12-15_2250IST.xml": {
+      "source_url": "https://nsearchives.nseindia.com/content/RSS/Offer_Documents.xml",
+      "sha256": "866d7e702f5d4b4c6a54da0f14cea7df7f1e94b86ee3b4eb0f17b9c233089447",
+      "bytes": 5014,
+      "saved_at_utc": "2026-12-15T17:45:19+00:00",
+      "lastBuildDate": "Tue, 15 Dec 2026 22:50:07 +0530",
+      "items": 17
+    },
+    "offer_documents_2026-12-15_2330IST.xml": {
+      "source_url": "https://nsearchives.nseindia.com/content/RSS/Offer_Documents.xml",
+      "sha256": "896a76f7d3006f3a6727e5d921968e303cfd5045ff3c0118e4e4e5d7667d3502",
+      "bytes": 5014,
+      "saved_at_utc": "2026-12-15T18:03:35+00:00",
+      "lastBuildDate": "Tue, 15 Dec 2026 23:30:07 +0530",
+      "items": 17
+    }
+  }
+}
