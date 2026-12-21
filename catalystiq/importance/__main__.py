@@ -14,6 +14,7 @@ AI suggestions from a model on this Mac (Ollama; nothing is downloaded, nothing 
     python3 -m catalystiq.importance ai run --split test               # the 200 test filings, after practice
     python3 -m catalystiq.importance ai status                         # runs and outcomes
     python3 -m catalystiq.importance ai score                          # agreement vs checks vs accuracy
+    python3 -m catalystiq.importance ai score --run 6                  # one set-up, when several have run
     (--model NAME switches the model, default qwen3:4b-instruct-2507-q4_K_M; --prompt picks a prompt version,
      --output the version of the answer checks)
 
@@ -66,7 +67,9 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     run.add_argument("--split", choices=("practice", "test"), required=True)
     run.add_argument("--limit", type=int, help="ask about at most this many filings now (e.g. 5 for a first try)")
     ai.add_parser("status", help="AI runs and their outcomes")
-    ai.add_parser("score", help="agreement, your checks and reference accuracy, kept apart")
+    score_cmd = ai.add_parser("score", help="agreement, your checks and reference accuracy, kept apart")
+    score_cmd.add_argument("--run", type=int, help="score the set-up this run belongs to (see: ai status); "
+                                                   "needed once more than one set-up has run on the sample")
     return p.parse_args(argv)
 
 
@@ -128,6 +131,20 @@ def score_text(conn, split: str) -> str:
     return "\n\n".join(parts)
 
 
+def _scored_setup(ai_conn, sample: str, run: int | None) -> dict | None:
+    """The one set-up to score. Refuses to mix the answers of several."""
+    found = P.setups(ai_conn, sample)
+    if run is not None:
+        chosen = next((s for s in found if run in s["run_ids"]), None)
+        if chosen is None:
+            raise A.AnnotateError(f"run {run} is not a run on {sample}; see: ai status")
+        return chosen
+    if len(found) > 1:
+        choices = "".join(f"\n  --run {s['run_ids'][0]}   {P.setup_label(s)}" for s in found)
+        raise A.AnnotateError(f"{len(found)} set-ups have run on {sample}; choose one:{choices}")
+    return found[0] if found else None
+
+
 def ai_main(args) -> int:
     if args.ai_command == "check":
         print(ai_check_text(M.make_model(args.model), args.prompt, args.output))
@@ -153,13 +170,18 @@ def ai_main(args) -> int:
         if args.ai_command == "status":
             print(ai_status_text(ai_conn))
             return 0
+        setup = _scored_setup(ai_conn, args.sample, args.run)
+        run_ids = setup["run_ids"] if setup else []
         labels_conn = A.open_labels_readonly(args.labels_db, args.sample)
         try:
             rows = [dict(r) for r in labels_conn.execute("SELECT * FROM sample ORDER BY position")]
             blind = V.independent_labels(labels_conn, P.first_reviewed_at(ai_conn))
         finally:
             labels_conn.close()
-        print(V.format_scorecard(V.scorecard(rows, P.suggestions(ai_conn), P.current_reviews(ai_conn), blind)))
+        if setup:
+            print(f"Set-up: {P.setup_label(setup)}")
+        print(V.format_scorecard(V.scorecard(rows, P.suggestions(ai_conn, run_ids),
+                                             P.current_reviews(ai_conn, run_ids), blind)))
         return 0
     finally:
         ai_conn.close()

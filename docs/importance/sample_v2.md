@@ -24,5 +24,7 @@ How it is used:
 4. Run candidate-v1 (its frozen set-up) and the keyword rules on the same sample-v2 filings as baselines.
 5. Report same level, important filings missed, unnecessary alerts, and labeller consistency on a blind re-check.
 
-Open point before step 3: the Review AI suggestions page shows the newest AI answer per filing. With several runs
-on sample-v2 (candidate-v1 and candidate-v2), it should be pinned to one run; to be done before reviews start.
+Review and scoring with several candidates: the Review AI suggestions page shows one set-up at a time (model,
+prompt, answer checks and settings, so its practice and test runs together). It starts on the set-up you last
+checked, or the newest before any check. `ai score --run N` scores the set-up run N belongs to, and refuses to mix
+set-ups without it.

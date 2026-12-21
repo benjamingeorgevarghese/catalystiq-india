@@ -278,22 +278,68 @@ def finished_filings(conn, run_id: int) -> set[int]:
         "HAVING sum(outcome = 'ok') > 0 OR count(*) >= ?", (run_id, MAX_ATTEMPTS))}
 
 
-def suggestions(conn) -> dict[int, dict]:
-    """The newest accepted AI answer for each filing, across runs, with the run's model and prompt."""
+# ------------------------------------------------------------------ set-ups
+# Everything that makes two runs comparable except the split (the same match practice_complete makes), so a
+# set-up covers its practice run and its test run. Answers from different set-ups are never shown together.
+SETUP_KEYS = ("provider", "model", "model_digest", "runtime_version", "prompt_sha256", "settings_json")
+
+
+def setups(conn, sample_version: str) -> list[dict]:
+    """The set-ups that have run on a sample, oldest first, each with the ids of its runs."""
+    found: dict[tuple, dict] = {}
+    for r in conn.execute("SELECT * FROM runs WHERE sample_version = ? ORDER BY id", (sample_version,)):
+        setup = found.setdefault(tuple(r[k] for k in SETUP_KEYS), {
+            "model": r["model"], "prompt_version": r["prompt_version"], "output_version": r["output_version"],
+            "run_ids": []})
+        setup["run_ids"].append(r["id"])
+    return list(found.values())
+
+
+def setup_label(setup: dict) -> str:
+    ids = setup["run_ids"]
+    runs_text = f"run{'s' if len(ids) > 1 else ''} {', '.join(map(str, ids))}"
+    return f"{setup['model']} · {setup['prompt_version']} · {setup['output_version']} · {runs_text}"
+
+
+def default_setup(conn, sample_version: str) -> dict | None:
+    """The set-up of the person's latest check, so a later run does not take over a review in progress.
+    Before any check: the newest set-up."""
+    found = setups(conn, sample_version)
+    if not found:
+        return None
+    last = conn.execute("SELECT a.run_id FROM reviews v JOIN attempts a ON a.id = v.attempt_id "
+                        "JOIN runs r ON r.id = a.run_id WHERE r.sample_version = ? ORDER BY v.id DESC LIMIT 1",
+                        (sample_version,)).fetchone()
+    return next((s for s in found if last and last["run_id"] in s["run_ids"]), found[-1])
+
+
+def _only(run_ids: list[int] | None, column: str) -> tuple[str, list[int]]:
+    """SQL that limits a query to these runs; no limit when run_ids is None."""
+    if run_ids is None:
+        return "", []
+    return f" AND {column} IN ({', '.join('?' * len(run_ids))})", list(run_ids)
+
+
+def suggestions(conn, run_ids: list[int] | None = None) -> dict[int, dict]:
+    """The newest accepted AI answer for each filing in these runs (all runs if None), with the run's model
+    and prompt."""
     out = {}
+    clause, values = _only(run_ids, "a.run_id")
     for r in conn.execute(
             "SELECT a.*, r.model, r.provider, r.prompt_version, r.split FROM attempts a JOIN runs r ON r.id = a.run_id "
-            "WHERE a.outcome = 'ok' ORDER BY a.id"):
+            f"WHERE a.outcome = 'ok'{clause} ORDER BY a.id", values):
         d = dict(r)
         d["missing_information"] = json.loads(d["missing_information"] or "[]")
         out[d["announcement_id"]] = d
     return out
 
 
-def unanswered(conn) -> set[int]:
+def unanswered(conn, run_ids: list[int] | None = None) -> set[int]:
     """Filings the model was asked about but never gave an accepted answer for."""
+    clause, values = _only(run_ids, "run_id")
     return {r[0] for r in conn.execute(
-        "SELECT announcement_id FROM attempts GROUP BY announcement_id HAVING sum(outcome = 'ok') = 0")}
+        f"SELECT announcement_id FROM attempts WHERE 1{clause} GROUP BY announcement_id "
+        "HAVING sum(outcome = 'ok') = 0", values)}
 
 
 # ------------------------------------------------------------------ the person's checks
@@ -315,9 +361,21 @@ def record_review(conn, announcement_id: int, importance: str, suggestion: dict 
     return decision
 
 
-def current_reviews(conn) -> dict[int, dict]:
-    return {r["announcement_id"]: dict(r) for r in conn.execute(
-        "SELECT v.* FROM reviews v WHERE v.id = (SELECT max(id) FROM reviews WHERE announcement_id = v.announcement_id)")}
+def current_reviews(conn, run_ids: list[int] | None = None) -> dict[int, dict]:
+    """The newest check of each filing. With run_ids, only checks of answers from those runs, plus answers the
+    person gave where these runs have no suggestion either."""
+    if run_ids is None:
+        return {r["announcement_id"]: dict(r) for r in conn.execute(
+            "SELECT v.* FROM reviews v WHERE v.id = "
+            "(SELECT max(id) FROM reviews WHERE announcement_id = v.announcement_id)")}
+    answered = suggestions(conn, run_ids)
+    out = {}
+    for r in conn.execute("SELECT v.*, a.run_id FROM reviews v LEFT JOIN attempts a ON a.id = v.attempt_id "
+                          "ORDER BY v.id"):
+        own = r["run_id"] in run_ids
+        if own or (r["attempt_id"] is None and r["announcement_id"] not in answered):
+            out[r["announcement_id"]] = dict(r)
+    return out
 
 
 def first_reviewed_at(conn) -> dict[int, str]:
