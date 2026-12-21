@@ -1,7 +1,48 @@
-# CatalystIQ India — NSE announcement collector (module 1)
+# CatalystIQ India
 
-Research and paper-trading platform. **This module only collects official NSE
-corporate announcements.** It does not rank, score, recommend or trade.
+Research and paper-trading platform built on official NSE data. It does not recommend or trade.
+
+| Part | What it does |
+|---|---|
+| Announcement collector | Collects NSE corporate announcements and keeps every raw form (most of this README) |
+| Viewer | Local Streamlit app to read filings, corporate actions and IPOs |
+| [Importance classifier](#importance-classifier-research-stage) | Tests whether a local LLM can pick out the filings worth reading |
+| IPO watcher | Records IPO facts and dates from NSE's IPO feeds, without ratings (`python -m catalystiq.ipo`) |
+
+## Importance classifier (research stage)
+
+Can a model running on the Mac find the filings worth reading? Each filing is rated High, Medium, Low or
+Can't tell by two candidates: keyword rules (`rules-v1`) and a local LLM (`qwen3:4b` through Ollama, so no
+filing leaves the machine). Ratings appear only on the viewer's evaluation pages.
+
+**How it was tested**
+- Model, prompt, answer checks and settings were frozen before any AI answer existed for a test filing.
+- The 200 test filings were run once with that set-up.
+- The reference is 91 hand labels made before seeing any AI answer, by one person.
+- "Important" means labelled High or Medium: 22 of the 91.
+
+| | Important filings missed | Unnecessary alerts | Exactly the same level |
+|---|---:|---:|---:|
+| Local LLM | 1 of 22 | 29 of 69 | 43 of 91 (47%) |
+| Keyword rules | 7 of 22 | 25 of 69 | 39 of 91 (43%) |
+
+**What it shows**
+- As an alert filter the model caught 21 of 22 important filings against 15 for the rules, for 4 more
+  unnecessary alerts. The one it missed had no accepted answer.
+- On exact levels the two are not meaningfully different.
+- The labels are noisy: of 59 filings labelled twice, the same level was chosen for 38 (Cohen's kappa 0.41).
+- The set is small. A second candidate has to be judged on new, unseen filings.
+
+Full record: [results](docs/importance/heldout_results_v1.md) and
+[frozen set-up](docs/importance/candidate_v1.md). Labels and AI answers stay in `data/`, which is not in git,
+so a fresh clone cannot reproduce these figures.
+
+```bash
+python -m catalystiq.importance ai check        # is Ollama running with the model?
+python -m catalystiq.importance ai run --split practice --limit 5
+python -m catalystiq.importance score           # keyword rules against the labels
+python -m catalystiq.importance ai score        # add --run N if several set-ups have run
+```
 
 ## What the official feed actually provides (verified live)
 Feeds live at `https://nsearchives.nseindia.com/content/RSS/<Name>.xml`; the
@@ -95,7 +136,7 @@ python3 -m catalystiq.collectors.nse_announcements   # fetch the latest filings,
 Options: `--port 8502`, `--db path/to/other.db`, `--no-browser`. Run from the project folder; the launcher starts
 Streamlit from the project root so the theme in `.streamlit/config.toml` applies (usage statistics are turned off there).
 
-Four sections, listed in the sidebar with a line on what each is for:
+The sidebar lists each page with a line on what it is for. The research and data pages:
 - **Today**: what companies filed today (by NSE's time), upcoming board meetings and ex-dates, filings by hour and
   by subject. Click a filing to expand NSE's text, timing and source link. Before the first filing of the day, the
   charts show the last day that had filings and say so.
@@ -106,11 +147,15 @@ Four sections, listed in the sidebar with a line on what each is for:
   (Dividend, Split, Bonus, Buyback, Rights) matched from that text. Historical copies are kept but not listed.
 - **Data status**: per-feed status, a 30-day collection calendar, gaps, and every collector run.
 
+It also has **IPOs** (facts, dates and sources) and, under Evaluation, **Label filings** and
+**Review AI suggestions** for the importance classifier.
+
 The sidebar also shows when the collector last ran and how many feeds are current, with a Refresh button.
 Look: a light workspace with a navy sidebar (`.streamlit/config.toml` and `viewer/ui.py` hold the same colours;
 text meets WCAG AA contrast, chart colours pass colour-blind separation checks).
 
-The database is opened with SQLite `mode=ro`, so the viewer cannot change it. No AI, scoring or alerts. NSE text is
+The main database is opened with SQLite `mode=ro`, so the viewer cannot change it. Labels and checks go to separate
+files. The research pages show no AI ratings, scores or alerts. NSE text is
 HTML-escaped and only `https://` links are clickable. Corporate_action timestamps (feed rebuild times) are never used
 as publication times. Code: `viewer/queries.py` (data, tested without Streamlit), `viewer/ui.py` (design system),
 `viewer/charts.py`, `viewer/views/*.py` (pages), `viewer/app.py` (sidebar navigation), `viewer/__main__.py` (launcher).
