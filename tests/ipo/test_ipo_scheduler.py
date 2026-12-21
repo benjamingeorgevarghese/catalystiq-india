@@ -245,7 +245,8 @@ def test_a_scheduled_run_shows_a_paused_feed(cli, capsys):
     assert cli.fetcher.calls.count(OFFER_URL) == 3
 
 
-def test_schedule_install_status_uninstall(cli, capsys):
+def test_schedule_install_status_uninstall(cli, capsys, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")        # launchctl is faked, so this runs on any system
     assert cli.run("schedule", "install") == 3            # no IPO database yet: not scheduled
     assert "Not scheduled" in capsys.readouterr().err
     assert not scheduler.agent_file(cli.home).exists() and cli.launchctl.calls == []
@@ -269,6 +270,7 @@ def test_schedule_install_status_uninstall(cli, capsys):
 
 
 def test_install_refused_when_launchd_refuses(cli, capsys, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(scheduler, "BOOTSTRAP_RETRY_WAIT_S", 0)
     cli.run("migrate", "--create")
     cli.launchctl.bootstrap_fails = 99

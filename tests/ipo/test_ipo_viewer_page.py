@@ -21,7 +21,7 @@ from catalystiq.ipo.snapshots import add_snapshot, parse_row
 from catalystiq.ipo.docs.views import format_details, format_upcoming
 from catalystiq.viewer import queries as Q
 from catalystiq.viewer import ui
-from tests.test_viewer import APP, PAGES, db as stock_db_fixture   # noqa: F401  (the stock database fixture)
+from tests.test_viewer import APP, CHARTS, PAGES, TABLES, elements, db as stock_db_fixture   # noqa: F401  (stock database fixture)
 
 from . import excerpts as X
 from .conftest import CIRCULARS_2330, CIRCULARS_URL, FIXTURE_NOW, OFFER_2330, OFFER_URL, Clock, FakeFetcher
@@ -90,7 +90,7 @@ def page_text(at) -> str:
     import html as htmllib
     parts = [htmllib.unescape(re.sub(r"<[^>]+>", " ", main_html(at)))]
     parts += [c.value for c in at.main.get("code")]
-    parts += [df.value.to_csv() for df in at.main.get("arrow_data_frame")]
+    parts += [df.value.to_csv() for df in elements(at, TABLES)]
     parts += [str(s.value) + " " + " ".join(map(str, s.options)) for s in at.selectbox]
     return "\n".join(parts)
 
@@ -266,9 +266,8 @@ def test_subscription_is_hidden_without_snapshots_and_a_plain_table_with_one(tmp
     at = ipos_page(monkeypatch, path, stock_db)
     assert not at.exception, at.exception
     assert "Subscription" in page_text(at) and "RETAIL" in page_text(at)
-    for kind in ("arrow_vega_lite_chart", "arrow_area_chart", "arrow_bar_chart", "arrow_line_chart", "vega_lite_chart"):
-        assert len(at.main.get(kind)) == 0, kind
-    assert at.main.get("arrow_data_frame")
+    assert not elements(at, CHARTS)
+    assert elements(at, TABLES)
     conn = readonly.open_readonly(path)
     assert [s["id"] for s in readonly.snapshots(conn, LALBABA_ISSUE, PAGE_NOW)] == [1]
     assert readonly.snapshots(conn, MILESTONE_ISSUE, PAGE_NOW) == []
