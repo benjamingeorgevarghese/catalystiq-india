@@ -146,12 +146,23 @@ if not rows:
 
 ai_path = P.ai_db_path()
 suggestions, reviews, unanswered, first_reviewed = {}, {}, set(), {}
+setups, run_ids = [], []
 if ai_path.exists():
     try:
         ai_conn = P.connect(ai_path)
         try:
-            suggestions, reviews = P.suggestions(ai_conn), P.current_reviews(ai_conn)
-            unanswered, first_reviewed = P.unanswered(ai_conn), P.first_reviewed_at(ai_conn)
+            setups = P.setups(ai_conn, version)
+            if setups:                                      # one set-up at a time, never a mixture
+                key = f"rev-setup-{version}"
+                by_first = {s["run_ids"][0]: s for s in setups}
+                if st.session_state.get(key) not in by_first:
+                    st.session_state[key] = P.default_setup(ai_conn, version)["run_ids"][0]
+                if len(setups) > 1:
+                    st.radio("AI set-up", list(by_first), key=key, format_func=lambda i: P.setup_label(by_first[i]))
+                run_ids = by_first[st.session_state[key]]["run_ids"]
+            suggestions, reviews = P.suggestions(ai_conn, run_ids), P.current_reviews(ai_conn, run_ids)
+            # Every check counts here, whatever the set-up: once any answer was seen, a later label is not blind.
+            unanswered, first_reviewed = P.unanswered(ai_conn, run_ids), P.first_reviewed_at(ai_conn)
         finally:
             ai_conn.close()
     except P.PredictionsError as exc:
