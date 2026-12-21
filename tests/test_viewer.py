@@ -265,6 +265,15 @@ def open_page(page: str):
     return at.switch_page(page).run()
 
 
+# AppTest names charts and tables differently across Streamlit releases, so match every name.
+CHARTS = ("vega_lite_chart", "arrow_vega_lite_chart", "arrow_area_chart", "arrow_bar_chart", "arrow_line_chart")
+TABLES = ("dataframe", "arrow_data_frame")
+
+
+def elements(at, names) -> list:
+    return [element for name in names for element in at.main.get(name)]
+
+
 def heading(at) -> str:
     body = next(h.proto.body for h in at.main.get("html") if 'aria-level="1"' in h.proto.body)
     return body.split('aria-level="1">')[1].split("<")[0]
@@ -293,7 +302,7 @@ def test_today_falls_back_to_the_last_day_with_filings(db, monkeypatch):
     page = " ".join(h.proto.body for h in at.main.get("html"))
     assert "No company filings yet today." in page and "Tuesday, 24 Nov" in page
     assert "Tue 24 Nov · NSE time · <b>4</b> filings" in page
-    assert len(at.main.get("arrow_vega_lite_chart")) == 2
+    assert len(elements(at, CHARTS)) == 2
 
 
 def test_corporate_action_details_open_without_error(db, monkeypatch):
