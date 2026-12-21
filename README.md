@@ -176,6 +176,9 @@ python -m pytest
 python -m catalystiq.collectors.nse_announcements --discover
 python -m catalystiq.collectors.nse_announcements            # default feeds
 ```
+GitHub runs the tests on Linux for every pull request. To run them on macOS as well, open Actions, choose
+**Tests** and press **Run workflow**.
+
 The feed shows only today's items (see above), so filings are lost if no run happens between their
 publication and midnight. `fetch_log` records each poll, so gaps are visible.
 
