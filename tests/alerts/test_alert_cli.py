@@ -11,10 +11,9 @@ import pytest
 from catalystiq.alerts import deliver as D
 from catalystiq.alerts import schedule as SCH
 from catalystiq.alerts.__main__ import main
-from catalystiq.collectors.nse_announcements.http_client import FeedFetchError
 from catalystiq.collectors.nse_announcements.runlock import run_lock
 
-from .conftest import INFY, LIST, NOW, FakeChannel, notice, notices_feed
+from .conftest import INFY, LIST, NOW, FakeChannel
 
 PRINT = "gui/501/local.catalystiq.alerts = {\n\tstate = not running\n\truns = 3\n\tlast exit code = 0\n}\n"
 
@@ -26,8 +25,7 @@ def cli(main_db, paths, tmp_path, capsys):
     main_db.file(INFY, "Infosys Limited has informed the Exchange about a large order |SUBJECT: Orders")
 
     def call(*argv, **kwargs):
-        options = {"channels": [], "env": {}, "now": NOW, "home": tmp_path / "home", "uid": 501, "run": None,
-                   "fetch": notices_feed}
+        options = {"channels": [], "env": {}, "now": NOW, "home": tmp_path / "home", "uid": 501, "run": None}
         files = ["--db", str(paths[0]), "--alerts-db", str(paths[1]), "--holdings", str(paths[2])]
         code = main([*files, *argv], **{**options, **kwargs})
         out = capsys.readouterr()
@@ -41,18 +39,8 @@ def test_check_says_what_is_watched_and_what_is_not(cli, paths):
     assert "GOLDBEES  ₹89.00 on 21 Dec, 11.0% below your buy price (₹110 down)" in out
     assert "Infosys   filings only; 1 in the last 7 days" in out
     assert "Watched for falls: GOLDBEES." in out and "NOT watched for falls: Infosys." in out
+    assert "NOT watched: IPOs about to open." in out
     assert "Alerts go to: this Mac. For your phone:" in out
-
-
-def test_check_says_whether_the_ipo_feed_can_be_read(cli):
-    assert "watched through BSE's feed (not read yet)" in cli("check")[1]
-    cli("run")
-    assert "watched through BSE's feed (last read 22-Dec-2026 12:00)" in cli("check")[1]
-
-    def refused():
-        raise FeedFetchError("HTTP 403", 403)
-    cli("run", fetch=refused, now=NOW + timedelta(hours=1))
-    assert "NOT watched, BSE's feed could not be read (HTTP 403)" in cli("check")[1]
 
 
 def test_check_helps_with_a_wrong_name(cli, paths):
@@ -73,22 +61,9 @@ def test_run_list_and_dry_run(cli, paths):
     assert code == 0 and out.startswith("2 new alerts. Nothing was sent or remembered.")
     assert not paths[1].exists() and not paths[1].with_name("alerts.db.lock").exists()
     mac = FakeChannel()
-    assert cli("run", channels=[mac])[:2] == (0, "2026-12-22 12:00 IST  new alerts: 2; sent: mac 2\n"
-                                                      "  BSE's feed: 0 notices, 0 about an IPO opening\n")
+    assert cli("run", channels=[mac])[:2] == (0, "2026-12-22 12:00 IST  new alerts: 2; sent: mac 2\n")
     code, out, _ = cli("list")
     assert "22-Dec-2026 12:00  sent to: mac" in out and "GOLDBEES is 11.0% below your buy price" in out
-
-
-def test_ipos_reads_the_feed_now(cli):
-    title = "Public issue of SUPREET CHEMICALS LIMITED - Allocation to Anchor Investor"
-    code, out, _ = cli("ipos", fetch=lambda: notices_feed(notice(title, NOW), notice("Demat Auction 781", NOW, 6)))
-    assert code == 0 and "BSE's feed works: 2 notices today, 1 about an IPO opening next." in out
-    assert "IPO opens Wed 23 Dec: SUPREET CHEMICALS LIMITED" in out
-
-    def refused():
-        raise FeedFetchError("HTTP 403", 403)
-    code, _, err = cli("ipos", fetch=refused)
-    assert code == 1 and "BSE's feed could not be read: HTTP 403" in err
 
 
 def test_a_run_with_nowhere_to_send_says_so(cli):

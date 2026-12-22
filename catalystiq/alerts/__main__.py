@@ -1,7 +1,6 @@
-"""Alerts for what you own, and for IPOs about to open.
+"""Alerts for what you own.
 
     python3 -m catalystiq.alerts check               # your holdings today, and what is and isn't watched
-    python3 -m catalystiq.alerts ipos                # read BSE's feed now: which IPOs open next?
     python3 -m catalystiq.alerts run --dry-run       # what an alert run would send now; sends nothing
     python3 -m catalystiq.alerts run                 # check now and send what is new
     python3 -m catalystiq.alerts list                # the latest alerts
@@ -24,14 +23,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from catalystiq import config
-from catalystiq.collectors.nse_announcements.http_client import FeedFetchError
 from catalystiq.collectors.nse_announcements.runlock import CollectorBusy, run_lock
 from catalystiq.scheduler.launchd import rotate
 from catalystiq.viewer import queries as Q
 
 from . import deliver as D
 from . import holdings as H
-from . import ipos as I
 from . import rules as R
 from . import run as RUN
 from . import schedule as SCH
@@ -53,7 +50,6 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--holdings", default=str(H.DEFAULT_PATH), help="your list")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="your holdings today, and what is and isn't watched")
-    sub.add_parser("ipos", help="read BSE's feed now: which IPOs open next?")
     r = sub.add_parser("run", help="check now and send what is new")
     r.add_argument("--dry-run", action="store_true", help="show it, send nothing, remember nothing")
     r.add_argument("--log", help=argparse.SUPPRESS)          # given by the schedule
@@ -107,18 +103,6 @@ def check_text(main, holdings: list[H.Holding], now: datetime) -> str:
     return "\n".join(lines)
 
 
-def ipo_line(alerts_db: Path) -> str:
-    state = I.FeedState()
-    if alerts_db.exists():
-        store = ST.connect(alerts_db)
-        state = ST.ipo_feed(store)
-        store.close()
-    if state.failures:
-        return f"IPOs about to open: NOT watched, BSE's feed could not be read ({state.problem})."
-    read = f"last read {Q.ist(state.ok_at.isoformat())[:17]}" if state.ok_at else "not read yet"
-    return f"IPOs about to open: watched through BSE's feed ({read}). To test it: python3 -m catalystiq.alerts ipos"
-
-
 def telegram_text(env: dict[str, str]) -> str:
     if D.TOKEN not in env:
         return TELEGRAM_STEPS
@@ -145,19 +129,6 @@ def send_test(channels: list[D.Channel]) -> int:
     return failed
 
 
-def ipos_command(fetch) -> int:
-    """Also the way to test that BSE lets this tool read its feed."""
-    try:
-        notices, openings = I.read(fetch())
-    except (FeedFetchError, I.FeedError) as exc:
-        print(f"BSE's feed could not be read: {exc}", file=sys.stderr)
-        return 1
-    print(f"BSE's feed works: {notices} notices today, {len(openings)} about an IPO opening next.")
-    for o in openings:
-        print(alert_text(I.opening_alert(o)))
-    return 0
-
-
 def dry_run(args: argparse.Namespace, now: datetime) -> int:
     alerts = RUN.preview(args.db, args.alerts_db, args.holdings, now)
     count = f"{len(alerts)} new alert{'' if len(alerts) == 1 else 's'}"
@@ -165,15 +136,13 @@ def dry_run(args: argparse.Namespace, now: datetime) -> int:
     return 0
 
 
-def run_command(args: argparse.Namespace, channels: list[D.Channel], now: datetime, fetch) -> int:
+def run_command(args: argparse.Namespace, channels: list[D.Channel], now: datetime) -> int:
     if args.log:
         rotate(Path(args.log))
-    outcome = RUN.run(args.db, args.alerts_db, args.holdings, channels, now, fetch)
+    outcome = RUN.run(args.db, args.alerts_db, args.holdings, channels, now)
     sent = ", ".join(f"{name} {n}" for name, n in outcome.sent.items())
     sent = sent or ("nothing to send" if channels else "nowhere to send yet")
     print(f"{now.astimezone(Q.IST):%Y-%m-%d %H:%M} IST  new alerts: {outcome.found}; sent: {sent}", flush=True)
-    if outcome.note:
-        print(f"  {outcome.note}", flush=True)
     for problem in outcome.problems:
         print(f"  {problem}. It will be tried again on the next check.", flush=True)
     return 1 if outcome.problems else 0
@@ -202,7 +171,7 @@ def schedule_command(args: argparse.Namespace, home: Path, uid: int, run) -> int
 
 def main(argv: list[str] | None = None, *, channels: list[D.Channel] | None = None, now: datetime | None = None,
          home: Path | None = None, uid: int | None = None, run=subprocess.run, platform: str = sys.platform,
-         env: dict[str, str] | None = None, fetch=RUN.fetch_ipo_feed) -> int:
+         env: dict[str, str] | None = None) -> int:
     args, now = parse(argv), now or Q.now_ist()
     try:
         env = D.settings() if env is None else env
@@ -210,8 +179,6 @@ def main(argv: list[str] | None = None, *, channels: list[D.Channel] | None = No
         if args.command == "telegram":
             print(telegram_text(env))
             return 0
-        if args.command == "ipos":
-            return ipos_command(fetch)
         if args.command == "test":
             return send_test(channels)
         if args.command == "schedule":
@@ -233,7 +200,7 @@ def main(argv: list[str] | None = None, *, channels: list[D.Channel] | None = No
                 print(check_text(main_conn, H.load(args.holdings), now))
             finally:
                 main_conn.close()
-            print(ipo_line(Path(args.alerts_db)))
+            print("NOT watched: IPOs about to open. NSE's feeds show an IPO only once bidding is over.")
             print("Alerts go to: " + (", ".join({"mac": "this Mac", "telegram": "Telegram"}.get(c.name, c.name)
                                                 for c in channels) or "nowhere yet") + "."
                   + ("" if D.CHAT_ID in env else " For your phone: python3 -m catalystiq.alerts telegram"))
@@ -241,7 +208,7 @@ def main(argv: list[str] | None = None, *, channels: list[D.Channel] | None = No
         if args.dry_run:
             return dry_run(args, now)
         with run_lock(args.alerts_db):
-            return run_command(args, channels, now, fetch)
+            return run_command(args, channels, now)
     except H.HoldingsError as exc:
         print(f"Holdings list: {exc}", file=sys.stderr)
         return 2

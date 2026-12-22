@@ -1,5 +1,4 @@
-"""The alerts' own memory (data/alerts.db): what was found and sent, how deep each fall has been, and whether the
-IPO feed can be read.
+"""The alerts' own memory (data/alerts.db): what was found, what was sent, and how deep each fall has been.
 
 Finding and sending are separate. An alert is stored once, when it is found; each channel then has its own record of
 what it delivered. So a phone message that fails is tried again on the next run, without repeating the Mac's.
@@ -11,7 +10,6 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from .ipos import FeedState
 from .rules import Alert
 
 APPLICATION_ID = 0x414C5254            # "ALRT"
@@ -37,14 +35,6 @@ CREATE TABLE levels (
   holding   TEXT PRIMARY KEY,
   buy_price TEXT NOT NULL,
   step      INTEGER NOT NULL
-);
-CREATE TABLE ipo_feed (
-  id       INTEGER PRIMARY KEY CHECK (id = 1),
-  tried_at TEXT NOT NULL,
-  ok_at    TEXT,
-  failures INTEGER NOT NULL,
-  refusals INTEGER NOT NULL,
-  problem  TEXT
 );
 """
 
@@ -96,21 +86,6 @@ def save(conn: sqlite3.Connection, alerts: list[Alert], steps: dict[str, tuple[D
                          "ON CONFLICT(holding) DO UPDATE SET buy_price = excluded.buy_price, step = excluded.step",
                          [(holding, str(price), n) for holding, (price, n) in steps.items()])
     return new
-
-
-def ipo_feed(conn: sqlite3.Connection) -> FeedState:
-    row = conn.execute("SELECT * FROM ipo_feed").fetchone()
-    if not row:
-        return FeedState()
-    return FeedState(datetime.fromisoformat(row["tried_at"]), row["ok_at"] and datetime.fromisoformat(row["ok_at"]),
-                     row["failures"], row["refusals"], row["problem"])
-
-
-def save_ipo_feed(conn: sqlite3.Connection, state: FeedState) -> None:
-    with conn:
-        conn.execute("INSERT OR REPLACE INTO ipo_feed (id, tried_at, ok_at, failures, refusals, problem) "
-                     "VALUES (1, ?, ?, ?, ?, ?)", (_utc(state.tried_at), state.ok_at and _utc(state.ok_at),
-                                                   state.failures, state.refusals, state.problem))
 
 
 def known(conn: sqlite3.Connection, keys: list[str]) -> set[str]:

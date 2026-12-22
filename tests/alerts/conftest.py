@@ -2,8 +2,7 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timedelta, timezone
-from email.utils import format_datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -73,18 +72,6 @@ def paths(tmp_path, main_db):
     holdings = tmp_path / "holdings.csv"
     holdings.write_text(LIST, encoding="utf-8")
     return main_db.path, tmp_path / "alerts.db", holdings
-
-
-def notice(title: str, at: datetime, number: int = 49) -> str:
-    """One item of BSE's Notices feed, laid out as BSE does."""
-    pdf = f"https://www.bseindia.com/downloads/UploadDocs/Notices/{at:%Y%m%d}-{number}/{at:%Y%m%d}-{number}.pdf"
-    return (f"<item><title>{escape(title)}</title><link>{pdf}</link><author>BSEIndia</author>"
-            f"<pubDate>{format_datetime(at.astimezone(timezone.utc), usegmt=True)}</pubDate><guid>{pdf}</guid></item>")
-
-
-def notices_feed(*items: str) -> bytes:
-    return ('<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>BSE Notices</title>'
-            f"<link>http://www.bseindia.com</link>{''.join(items)}</channel></rss>").encode()
 
 
 class FakeChannel:
