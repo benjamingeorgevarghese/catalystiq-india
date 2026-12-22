@@ -6,6 +6,7 @@ Research and paper-trading platform built on official NSE data. It does not reco
 |---|---|
 | Announcement collector | Collects NSE corporate announcements and keeps every raw form (most of this README) |
 | Viewer | Local Streamlit app to read filings, corporate actions and IPOs |
+| [Alerts](#alerts) | Tells you when an IPO is about to open, an ETF you own falls, or a company you own files something |
 | [Importance classifier](#importance-classifier-research-stage) | Tests whether a local LLM can pick out the filings worth reading |
 | IPO watcher | Records IPO facts and dates from NSE's IPO feeds, without ratings (`python -m catalystiq.ipo`) |
 
@@ -160,6 +161,50 @@ HTML-escaped and only `https://` links are clickable. Corporate_action timestamp
 as publication times. Code: `viewer/queries.py` (data, tested without Streamlit), `viewer/ui.py` (design system),
 `viewer/charts.py`, `viewer/views/*.py` (pages), `viewer/app.py` (sidebar navigation), `viewer/__main__.py` (launcher).
 
+## Alerts
+
+Tells you, once each, about:
+- **IPOs about to open**: the evening before bidding starts;
+- **falls in your ETFs**: at every further 10% below your buy price, and any fall of 3% or more from one official
+  value to the next;
+- **new filings** by the companies you own;
+- **silence**: a fund with no new value for more than 6 days, an IPO feed that could not be read for a day, or a
+  mistake in your list. Otherwise no news would look like good news.
+
+**IPOs** come from BSE's official Notices feed. An IPO's big investors are given shares one working day before it opens,
+and BSE announces that the same evening. From 15 to 21 Dec 2026 it announced 11, and all 11 opened on the next working
+day.
+- Not covered: IPOs without such investors, and small ones listed only on NSE.
+- The feed starts over at midnight, so the Mac has to be awake in the evening.
+- BSE's [terms](https://beta.bseindia.com/static/about/website_policy.html) bar automatic collection without consent,
+  while its [RSS page](https://www.bseindia.com/rss-feed) invites people to let a feed reader fetch these feeds. So this
+  behaves as a feed reader: one feed, about once an hour, for personal use, keeping only the IPO notices.
+
+ETF values come from the "Declaration of NAV" notices the collector already stores, so no other source is needed. The
+NAV is the fund's own value per unit for the day before; the market price can differ a little.
+
+**It cannot warn about falls in shares.** NSE's filings carry no prices. Set price alerts for shares in your broker's
+app; `check` names the ones that need it.
+
+```bash
+# 1. your list, never in git: data/holdings.csv
+#      label,nse_name,kind,quantity,buy_price
+#      GOLDBEES,NIPPON INDIA ETF GOLD BEES,fund,10,90.00
+#      Infosys,Infosys Limited,share,,
+python3 -m catalystiq.alerts check               # is every name found? what is and isn't watched?
+python3 -m catalystiq.alerts ipos                # does BSE let this tool read its feed? which IPOs open next?
+python3 -m catalystiq.alerts run --dry-run       # what would be sent now about your holdings
+python3 -m catalystiq.alerts telegram            # optional: alerts on your phone, step by step
+python3 -m catalystiq.alerts test
+python3 -m catalystiq.alerts schedule install    # check every 15 minutes while the Mac is awake
+```
+
+- Alerts appear as a notification on the Mac, and in Telegram if you set up your own bot. Its token and your chat id go
+  in `.env` (`CATALYSTIQ_TELEGRAM_TOKEN`, `CATALYSTIQ_TELEGRAM_CHAT_ID`), which is not in git.
+- The main database is opened read-only. What was sent is remembered in `data/alerts.db`; a message that fails is tried
+  again on the next check.
+- Facts only: it never says buy, sell or hold. The limits (10%, 3%, 6 days) are constants in `alerts/rules.py`.
+
 ## Git hygiene
 `.gitignore` excludes `data/*` (databases, backups, WAL files), `.env*`, keys and caches; `tests/test_repo_hygiene.py` enforces it.
 See `docs/timestamp_anomalies.md` for the evidence behind the quality flags.
@@ -205,3 +250,6 @@ It starts again by itself after a restart. It refuses a database that is missing
 - RSS is a delayed/summary channel, not a tick-level live source; live prices
   will come from an authorised market-data API in a later module.
 - Only feed contents are stored; announcement PDFs are not downloaded.
+- **NSE's IPO feeds do not say when an IPO opens.** From 15 to 22 Dec 2026 they carried first drafts, then nothing
+  until the final prospectus, an advertisement and the listing circular, which come once bidding is over. None of the
+  nine IPOs open on 22 Dec had appeared. The watcher records past issues; the reminder comes from [Alerts](#alerts).
