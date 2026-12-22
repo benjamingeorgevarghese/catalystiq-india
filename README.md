@@ -6,6 +6,7 @@ Research and paper-trading platform built on official NSE data. It does not reco
 |---|---|
 | Announcement collector | Collects NSE corporate announcements and keeps every raw form (most of this README) |
 | Viewer | Local Streamlit app to read filings, corporate actions and IPOs |
+| [Alerts](#alerts) | Tells you when an ETF you own falls, or a company you own files something |
 | [Importance classifier](#importance-classifier-research-stage) | Tests whether a local LLM can pick out the filings worth reading |
 | IPO watcher | Records IPO facts and dates from NSE's IPO feeds, without ratings (`python -m catalystiq.ipo`) |
 
@@ -160,6 +161,41 @@ HTML-escaped and only `https://` links are clickable. Corporate_action timestamp
 as publication times. Code: `viewer/queries.py` (data, tested without Streamlit), `viewer/ui.py` (design system),
 `viewer/charts.py`, `viewer/views/*.py` (pages), `viewer/app.py` (sidebar navigation), `viewer/__main__.py` (launcher).
 
+## Alerts
+
+Tells you, once each, about:
+- **falls in your ETFs**: at every further 10% below your buy price, and any fall of 3% or more from one official
+  value to the next;
+- **new filings** by the companies you own;
+- **silence**: a fund with no new value for more than 6 days, or a mistake in your list. Otherwise no news would look
+  like good news.
+
+ETF values come from the "Declaration of NAV" notices the collector already stores, so no other source is needed. The
+NAV is the fund's own value per unit for the day before; the market price can differ a little.
+
+**It cannot warn about falls in shares.** NSE's filings carry no prices. Set price alerts for shares in your broker's
+app; `check` names the ones that need it.
+
+**It does not warn about IPOs.** NSE's feeds show an IPO only once bidding is over (see [Known limits](#known-limits)).
+
+```bash
+# 1. your list, never in git: data/holdings.csv
+#      label,nse_name,kind,quantity,buy_price
+#      GOLDBEES,NIPPON INDIA ETF GOLD BEES,fund,10,90.00
+#      Infosys,Infosys Limited,share,,
+python3 -m catalystiq.alerts check               # is every name found? what is and isn't watched?
+python3 -m catalystiq.alerts run --dry-run       # what would be sent now
+python3 -m catalystiq.alerts telegram            # optional: alerts on your phone, step by step
+python3 -m catalystiq.alerts test
+python3 -m catalystiq.alerts schedule install    # check every 15 minutes while the Mac is awake
+```
+
+- Alerts appear as a notification on the Mac, and in Telegram if you set up your own bot. Its token and your chat id go
+  in `.env` (`CATALYSTIQ_TELEGRAM_TOKEN`, `CATALYSTIQ_TELEGRAM_CHAT_ID`), which is not in git.
+- The main database is opened read-only. What was sent is remembered in `data/alerts.db`; a message that fails is tried
+  again on the next check.
+- Facts only: it never says buy, sell or hold. The limits (10%, 3%, 6 days) are constants in `alerts/rules.py`.
+
 ## Git hygiene
 `.gitignore` excludes `data/*` (databases, backups, WAL files), `.env*`, keys and caches; `tests/test_repo_hygiene.py` enforces it.
 See `docs/timestamp_anomalies.md` for the evidence behind the quality flags.
@@ -205,3 +241,8 @@ It starts again by itself after a restart. It refuses a database that is missing
 - RSS is a delayed/summary channel, not a tick-level live source; live prices
   will come from an authorised market-data API in a later module.
 - Only feed contents are stored; announcement PDFs are not downloaded.
+- **NSE's IPO feeds do not say when an IPO opens.** From 15 to 22 Dec 2026 they carried first drafts, then nothing
+  until the final prospectus, an advertisement and the listing circular, which come once bidding is over. None of the
+  nine IPOs open on 22 Dec had appeared. So the watcher records past issues and cannot remind you of new ones. BSE's
+  Notices feed announces anchor allocations the evening before an IPO opens. It is not used, because BSE's
+  [terms](https://beta.bseindia.com/static/about/website_policy.html) ask for consent to automatic collection.
